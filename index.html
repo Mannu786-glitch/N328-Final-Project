@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The 1970s Fuel-Economy Shift</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="topnav">
+    <span class="brand">N328 Final Project</span>
+    <a href="index.html" class="active">Visualization</a>
+    <a href="documentation.html">Documentation</a>
+    <a href="documentation.html#video">Video</a>
+  </nav>
+
+  <main>
+    <header class="page-head">
+      <h1>How did cars get more fuel-efficient in the 1970s?</h1>
+      <p>392 car models sold in the US from 1970 to 1982. Brush the timeline, click cylinder bars,
+        and toggle regions to see which cars drove the jump in miles per gallon.</p>
+    </header>
+
+    <section class="toolbar" aria-label="Filters">
+      <div class="group">
+        <span class="label">Origin</span>
+        <div id="origin-toggles" class="group"></div>
+      </div>
+      <div class="group">
+        <label class="label" for="x-select">Scatter x-axis</label>
+        <select id="x-select">
+          <option value="weight">Weight (lbs)</option>
+          <option value="horsepower">Horsepower</option>
+          <option value="displacement">Engine displacement (cu in)</option>
+          <option value="acceleration">0–60 mph time (s)</option>
+        </select>
+      </div>
+      <button class="reset" id="reset">Reset all filters</button>
+      <div class="status" id="status"></div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Average MPG by model year</h2>
+        <p class="hint">Drag across the chart to select a range of years. Double-click to clear.</p>
+        <div id="line-chart"></div>
+      </div>
+      <div class="card">
+        <h2>Models by number of cylinders</h2>
+        <p class="hint">Click a bar to filter (click again to remove). Shift-click to add more.</p>
+        <div id="bar-chart"></div>
+      </div>
+      <div class="card wide">
+        <h2 id="scatter-title">MPG vs. weight</h2>
+        <p class="hint">Each dot is one car model. Hover for details. Grey dots are filtered out.</p>
+        <div id="scatter-chart"></div>
+      </div>
+    </section>
+
+    <footer>
+      Data: Auto MPG dataset (Quinlan, 1993), UCI Machine Learning Repository, via the
+      <a href="https://github.com/vega/vega-datasets">vega-datasets</a> collection.
+      Built with <a href="https://d3js.org">D3.js</a> v7.
+    </footer>
+  </main>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

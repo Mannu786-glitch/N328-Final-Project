@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project documentation</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="topnav">
+    <span class="brand">N328 Final Project</span>
+    <a href="index.html">Visualization</a>
+    <a href="documentation.html" class="active">Documentation</a>
+    <a href="#video">Video</a>
+  </nav>
+
+  <main class="doc">
+    <header class="page-head">
+      <h1>Documentation: the 1970s fuel-economy shift</h1>
+      <p>[Your name] · N328 Final Project · December 2026</p>
+    </header>
+
+    <!-- ============================================================ -->
+    <h2 id="overview">1. Question and dataset</h2>
+    <p>In 1970 a typical car sold in the US got under 20 miles per gallon. By the early 1980s that number had
+      almost doubled. The oil crises of 1973 and 1979 and new federal fuel-economy (CAFE) standards pushed
+      automakers to change. I wanted to see <em>how</em> they did it. My guiding questions were:</p>
+    <ol>
+      <li>How much did fuel economy actually improve between 1970 and 1982?</li>
+      <li>Did cars get more efficient because they got lighter, because engines got smaller, or both?</li>
+      <li>Did American, European and Japanese manufacturers follow the same path?</li>
+    </ol>
+
+    <p>I used the <strong>Auto MPG</strong> dataset (Quinlan, 1993) from the UCI Machine Learning Repository,
+      in the version distributed with <a href="https://github.com/vega/vega-datasets">vega-datasets</a>.
+      It has 406 car models and 9 attributes:</p>
+    <table>
+      <tr><th>Attribute</th><th>Type</th><th>Used for</th></tr>
+      <tr><td>name</td><td>text</td><td>Tooltip</td></tr>
+      <tr><td>mpg</td><td>quantitative</td><td>Main outcome: y-axis of line chart and scatterplot</td></tr>
+      <tr><td>cylinders</td><td>ordinal (3–8)</td><td>Bar chart, dot size, filter</td></tr>
+      <tr><td>displacement, horsepower, weight, acceleration</td><td>quantitative</td><td>Scatterplot x-axis (user picks one)</td></tr>
+      <tr><td>year</td><td>temporal (1970–1982)</td><td>Line chart x-axis, brush filter</td></tr>
+      <tr><td>origin</td><td>nominal (USA, Europe, Japan)</td><td>Color in every chart, toggle filter</td></tr>
+    </table>
+    <p><strong>Cleaning.</strong> The data is loaded with <code>d3.csv()</code>. A row conversion function turns
+      every numeric column into a number with <code>+</code> and turns blank cells into <code>null</code>.
+      8 rows have no MPG and 6 have no horsepower, so I removed those 14, leaving <strong>392 cars</strong>.
+      This version of the dataset has no 1981 models (they are folded into 1982), so the line chart connects
+      1980 directly to 1982.</p>
+
+    <!-- ============================================================ -->
+    <h2 id="process">2. Design process</h2>
+
+    <div class="todo">
+      <strong>To do before submitting:</strong> scan or photograph your own paper sketches, save them as
+      <code>images/sketch1.jpg</code> and <code>images/sketch2.jpg</code>, and edit the captions so they describe
+      what you actually drew. The instructor asks for real sketches, so they need to come from you.
+    </div>
+
+    <div class="sketch-row">
+      <figure>
+        <img src="images/sketch1.jpg" alt="First paper sketch of the layout">
+        <figcaption>Sketch 1: first idea. A single scatterplot of MPG vs. weight with a year slider.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/sketch2.jpg" alt="Second paper sketch with three linked views">
+        <figcaption>Sketch 2: final layout. A timeline on top, cylinder bars beside it, and a large scatterplot below.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Iteration 1: one scatterplot with a year slider</h3>
+    <p>My first idea was one scatterplot of MPG against weight, with a slider that steps through the years.
+      It showed the weight–MPG relationship well. But you could only see one year at a time, so the overall
+      trend was hard to see: you had to remember what earlier years looked like.</p>
+
+    <h3>Iteration 2: add an overview timeline</h3>
+    <p>I added a line chart of average MPG per year so the trend is visible right away. I replaced the slider
+      with a <strong>brush</strong> on that timeline, so you can select any range (for example "before the 1973 oil crisis")
+      instead of a single year.</p>
+
+    <h3>Iteration 3: explain the "why" with cylinders</h3>
+    <p>Once I could see the trend, I wanted to know what caused it. Engine size is an obvious suspect, so I added
+      a bar chart of models by cylinder count that also works as a filter. I stacked the bars by origin so the
+      region information stays visible. I also changed the scatterplot x-axis to a dropdown, so weight, horsepower,
+      displacement and acceleration can each be compared against MPG.</p>
+
+    <h3>Fixes after testing</h3>
+    <ul>
+      <li>At first the line had a gap at 1981 because there is no data for that year. I changed it to connect the
+        points that exist, and noted the gap in the documentation.</li>
+      <li>Filtered-out scatterplot dots originally disappeared completely. That hid the context, so now they turn
+        light grey and the selected cars are drawn on top in color.</li>
+      <li>I replaced the line chart legend with labels at the end of each line, so you don't need to look back and
+        forth to match colors.</li>
+    </ul>
+
+    <!-- ============================================================ -->
+    <h2 id="rationale">3. Design rationale</h2>
+
+    <figure>
+      <img src="images/01-overview.png" alt="Full view of the visualization with no filters">
+      <figcaption>The full visualization with no filters applied.</figcaption>
+    </figure>
+
+    <h3>Layout: overview first, then detail</h3>
+    <p>The layout follows Shneiderman's mantra: <em>overview first, zoom and filter, then details on demand</em>.
+      The <strong>line chart</strong> sits top left because people read from there first, and it answers the main
+      question (did MPG go up?). The <strong>bar chart</strong> beside it shows what the cars were made of and works as
+      a filter. The <strong>scatterplot</strong> is full width at the bottom because it has the most marks (392) and
+      needs the most room. Hovering over a dot gives the details for one car.</p>
+
+    <h3>Chart types</h3>
+    <table>
+      <tr><th>Chart</th><th>Why this chart type</th></tr>
+      <tr><td>Line chart</td><td>Time is ordered and continuous, and position along a common scale is the most
+        accurate visual channel for comparing values. Lines make the slope (rate of change) easy to see.</td></tr>
+      <tr><td>Stacked bar chart</td><td>Cylinders is a small set of discrete categories, and the question is "how many".
+        Bar length shows counts precisely, and stacking shows how each region contributes.</td></tr>
+      <tr><td>Scatterplot</td><td>The best way to show the relationship between two quantitative variables and to spot
+        outliers. Each dot is one real car, so nothing is hidden by averaging.</td></tr>
+    </table>
+
+    <h3>Color</h3>
+    <ul>
+      <li><strong>Hue encodes origin</strong> (USA blue, Europe orange, Japan green). Origin is a nominal variable with
+        only three values, so distinct hues are the right channel. The colors are the same in all three charts, so
+        once you learn them you can read every view.</li>
+      <li>The colors have different lightness and avoid the red–green pairing, so they are easier to tell apart for
+        people with color-vision deficiency.</li>
+      <li><strong>Grey means "filtered out."</strong> Faded marks keep their position, so you can still compare the
+        selection against the whole dataset.</li>
+      <li>The background, gridlines and axes are kept light so the data stands out.</li>
+    </ul>
+
+    <h3>Other encodings</h3>
+    <ul>
+      <li><strong>Dot size encodes cylinders</strong> as a redundant cue in the scatterplot. Size is less accurate than
+        position, but here it only needs to show "big engine vs. small engine". I used a square-root scale so that
+        area, not radius, grows with cylinder count.</li>
+      <li>The line chart y-axis is fixed at 10–40 MPG so it doesn't jump when you filter. A change in the line always
+        means a change in the data, not a rescaled axis.</li>
+      <li>The scatterplot y-axis starts at zero so the vertical distance between cars is honest.</li>
+    </ul>
+
+    <h3>Interactions</h3>
+    <table>
+      <tr><th>Interaction</th><th>Where</th><th>Purpose</th></tr>
+      <tr><td>Brush (drag)</td><td>Line chart</td><td>Select a range of years; the bars and scatterplot update.</td></tr>
+      <tr><td>Click / shift-click</td><td>Bar chart</td><td>Filter to one or more cylinder counts.</td></tr>
+      <tr><td>Toggle buttons</td><td>Toolbar</td><td>Show or hide each origin in all charts.</td></tr>
+      <tr><td>Dropdown</td><td>Toolbar</td><td>Change the scatterplot x-axis (animated transition).</td></tr>
+      <tr><td>Tooltips</td><td>All charts</td><td>Exact values: car name, specs, yearly averages, counts.</td></tr>
+      <tr><td>Status line + reset</td><td>Toolbar</td><td>Shows how many cars are selected and their average MPG; one click clears every filter.</td></tr>
+    </table>
+    <p>All views share one filter state (the <em>linked views</em> or crossfilter pattern). Each chart applies every
+      filter <em>except its own</em>. That way, after you click the 8-cylinder bar, you can still see the other bars
+      and choose a different one.</p>
+
+    <!-- ============================================================ -->
+    <h2 id="insights">4. Findings</h2>
+
+    <h3>Finding 1: average fuel economy rose about 73%</h3>
+    <p>Brushing 1970–1973 selects 124 models with an average of <strong>18.5 MPG</strong>. Brushing 1980–1982 selects
+      85 models averaging <strong>32.0 MPG</strong>. In the same period, the average weight fell from 3,283 to 2,468 lbs
+      and average horsepower fell from 127 to 80.</p>
+    <figure>
+      <img src="images/02-early70s.png" alt="Brush selecting 1970 to 1973">
+      <figcaption>1970–1973 selected. Many large 8-cylinder cars sit in the bottom right of the scatterplot.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/03-early80s.png" alt="Brush selecting 1980 to 1982">
+      <figcaption>1980–1982 selected. Almost all the selected cars are light 4-cylinders in the top left.</figcaption>
+    </figure>
+
+    <h3>Finding 2: the 8-cylinder car nearly disappeared</h3>
+    <p>In 1970–1973, 58 of 124 models (47%) had 8 cylinders, averaging just 13.6 MPG. In 1980–1982 only
+      <strong>one</strong> 8-cylinder model remains. Clicking the 8-cylinder bar shows that these were almost all
+      American cars. They form the heavy, thirsty cluster in the bottom right of the scatterplot, and the line
+      shows them leaving the market after 1979.</p>
+    <figure>
+      <img src="images/04-eight-cyl.png" alt="Bar chart filtered to 8 cylinders">
+      <figcaption>Filtered to 8 cylinders: every model is American, and none weighs under about 3,100 lbs.</figcaption>
+    </figure>
+
+    <h3>Finding 3: weight predicts MPG better than horsepower</h3>
+    <p>Switching the scatterplot x-axis between weight and horsepower shows that both have a strong negative,
+      slightly curved relationship with MPG. Weight is the tighter one (correlation r = −0.83 vs. −0.78 for
+      horsepower). Hovering over the outliers is useful. The car furthest above the weight trend is the
+      1982 Oldsmobile Cutlass Ciera <em>diesel</em>, which gets 38 MPG at 3,015 lbs. Several of the other high
+      outliers are diesels too (for example the VW Dasher diesel, 43.4 MPG), so engine type matters as well as size.</p>
+    <figure>
+      <img src="images/06-horsepower-tooltip.png" alt="Scatterplot with horsepower on the x-axis and a tooltip">
+      <figcaption>MPG vs. horsepower, with a tooltip showing details for one car.</figcaption>
+    </figure>
+
+    <h3>Finding 4: American cars caught up but never closed the gap</h3>
+    <p>In 1970, US models averaged 15.3 MPG while Japanese models averaged 25.5, a gap of about 10 MPG.
+      By 1982 the gap was down to about 5 MPG (28.9 vs. 33.8). Shrinking the cars was not the only change.
+      Filtering to USA and 4 cylinders shows that even American 4-cylinder cars improved, from 23.2 MPG
+      (1970–73) to 29.9 MPG (1980–82), at roughly the same weight. That points to better engine technology as well
+      as smaller cars.</p>
+    <figure>
+      <img src="images/07-usa-only.png" alt="Visualization showing only US cars">
+      <figcaption>Only USA selected: a steady climb from 15 to 29 MPG, and the cylinder mix shifts from mostly 8s
+        to mostly 4s.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/05-four-cyl.png" alt="Filtered to 4-cylinder cars">
+      <figcaption>Filtered to 4 cylinders. All three regions improve over time, so engine size alone
+        doesn't explain the trend.</figcaption>
+    </figure>
+
+    <h3>Summary</h3>
+    <p>Fuel economy in the 1970s improved for three reasons: big V8 cars left the market, all cars got lighter,
+      and engines of the same size became more efficient. American manufacturers moved the furthest because they
+      started furthest behind.</p>
+
+    <!-- ============================================================ -->
+    <h2 id="video">5. Video walkthrough</h2>
+    <div class="todo">
+      <strong>To do:</strong> upload your 2–4 minute screen recording to YouTube (Public or Unlisted), then replace
+      <code>YOUR_VIDEO_ID</code> below with the ID from its URL (the part after <code>watch?v=</code>).
+    </div>
+    <div class="video-wrap" style="margin-top:12px">
+      <iframe src="https://www.youtube.com/embed/YOUR_VIDEO_ID" title="Project video walkthrough"
+        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+
+    <!-- ============================================================ -->
+    <h2 id="references">6. References</h2>
+    <ul>
+      <li>Quinlan, R. (1993). <em>Auto MPG</em> [Dataset]. UCI Machine Learning Repository.
+        <a href="https://archive.ics.uci.edu/dataset/9/auto+mpg">archive.ics.uci.edu/dataset/9/auto+mpg</a></li>
+      <li>Vega project. <em>vega-datasets</em>: cars.json. <a href="https://github.com/vega/vega-datasets">github.com/vega/vega-datasets</a></li>
+      <li>Murray, S. (2017). <em>Interactive Data Visualization for the Web</em> (2nd ed.). O'Reilly.</li>
+      <li>Shneiderman, B. (1996). The eyes have it: A task by data type taxonomy for information visualizations.
+        <em>Proceedings of the IEEE Symposium on Visual Languages</em>, 336–343.</li>
+      <li>Bostock, M. <em>D3.js</em> v7. <a href="https://d3js.org">d3js.org</a></li>
+    </ul>
+
+    <footer><a href="index.html">← Back to the visualization</a></footer>
+  </main>
+</body>
+</html>
